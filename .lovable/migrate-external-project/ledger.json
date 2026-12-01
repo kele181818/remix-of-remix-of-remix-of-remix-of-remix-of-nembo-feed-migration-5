@@ -1,0 +1,12 @@
+{"source":"github","repository":"https://github.com/swmpit181881/remix-of-remix-of-remix-of-remix-of-remix-of-nembo-feed-migration-5","capabilities":[
+{"capability":"code","source":"TanStack Start app (Nempo Feed + GGS print forms)","outcome":"migrate","status":"verified","next_action":"None"},
+{"capability":"schema","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"records","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"auth_identities","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"authorization","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"uploaded_file_bytes","source":"public/ and src/assets plus .asset.json pointers to earlier projects","outcome":"migrate","status":"pending","next_action":"Media behind .asset.json pointers from earlier projects may not load; re-upload if missing"},
+{"capability":"external_providers","source":"Google Fonts","outcome":"preserve","status":"done","next_action":"None"},
+{"capability":"public_endpoints","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"schedules","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"secrets","source":"none","outcome":"not_applicable","status":"verified","next_action":"None"},
+{"capability":"verification","source":"build + routes","outcome":"migrate","status":"verified","next_action":"None"}]}
