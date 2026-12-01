@@ -166,3 +166,15 @@ describe('GGS loyalty card at business-card size, printed on both sides', () => 
     expect([...new Set(svg.match(/#[0-9a-fA-F]{6}/g) ?? [])]).toEqual(['#b81559']);
   });
 });
+
+describe('GGS card contact icons', () => {
+  it('keeps every contact icon upright and centred on its white disc', () => {
+    for (const audience of ['women', 'men'] as const) {
+      const svg = buildStampCardSvg('#0f2a44', 'front', audience);
+      const discs = [...svg.matchAll(/<circle cx="54\.5" cy="([\d.]+)" r="2\.7" fill="#ffffff"\/>\s*<g transform="translate\(54\.5 ([\d.]+)\) scale\([\d.]+\) translate\(-12 -12\)"/g)];
+      expect(discs).toHaveLength(3);
+      for (const disc of discs) expect(disc[1]).toBe(disc[2]);
+      expect(svg).not.toMatch(/rotate\(|skew/);
+    }
+  });
+});

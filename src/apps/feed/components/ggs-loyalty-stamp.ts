@@ -12,6 +12,17 @@ const silhouetteArt = (id: string, audience: StampCardAudience, x: number, y: nu
   `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${STAMP_CARD.widthMm}" height="${STAMP_CARD.heightMm}"><image href="${CARD_SILHOUETTES[audience]}" x="${x}" y="${y}" width="${size}" height="${size}"/></mask></defs>
   <rect width="${STAMP_CARD.widthMm}" height="${STAMP_CARD.heightMm}" fill="${fill}" fill-opacity="${opacity}" mask="url(#${id})"><title>Siluet rambut</title></rect>`;
 
+/**
+ * Contact icons for the card front, each drawn upright and symmetric on a 24-unit grid whose
+ * centre (12, 12) lands exactly on the centre of its white disc.
+ */
+export const CONTACT_ICON_SCALE = 0.14;
+export const CONTACT_ICONS = {
+  phone: '<rect x="6" y="2" width="12" height="20" rx="2.5"/><line x1="10.5" y1="18" x2="13.5" y2="18"/>',
+  instagram: '<rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="16.8" cy="7.2" r="0.5"/>',
+  pin: '<path d="M12 22C12 22 4.5 15.6 4.5 9.5a7.5 7.5 0 0 1 15 0C19.5 15.6 12 22 12 22Z"/><circle cx="12" cy="9.5" r="2.6"/>',
+} as const;
+
 /** Each audience's own logo on the card front: placement in mm, keeping the artwork's proportions. */
 const CARD_LOGOS = {
   women: { href: womenLogo, x: 7.5, y: 10.5, width: 34, height: 34 },
@@ -142,7 +153,7 @@ function buildCardFront(inkHex: string, audience: StampCardAudience): string {
   const { widthMm: w, heightMm: h } = STAMP_CARD;
   const contact = (y: number, icon: string, lines: readonly string[]) => `<g>
     <circle cx="54.5" cy="${y}" r="2.7" fill="#ffffff"/>
-    <g transform="translate(54.5 ${y})" fill="none" stroke="${inkHex}" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+    <g transform="translate(54.5 ${y}) scale(${CONTACT_ICON_SCALE}) translate(-12 -12)" fill="none" stroke="${inkHex}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
     ${lines.map((line, i) => `<text x="59.2" y="${y + 0.95 - (lines.length - 1) * 1.6 + i * 3.2}" ${SANS} font-size="2.55" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`).join('')}
   </g>`;
   const [street = '', ...rest] = card.address.split(', ');
@@ -167,9 +178,9 @@ function buildCardFront(inkHex: string, audience: StampCardAudience): string {
   ${dotCluster(w - 8.5, h - 8.5, '#ffffff', 0.55)}
   <image href="${logo.href}" x="${logo.x}" y="${logo.y}" width="${logo.width}" height="${logo.height}" preserveAspectRatio="xMidYMid meet"><title>Logo ${escapeXml(card.brand)}</title></image>
   <line x1="47.5" y1="11" x2="47.5" y2="44" stroke="#ffffff" stroke-width="0.25" stroke-opacity="0.7"/>
-  ${contact(17.5, '<path d="M -1.25 -1.45 H -0.55 L -0.1 -0.5 L -0.6 0 Q -0.1 0.9 0.65 1.15 L 1.1 0.65 L 1.6 1.1 V 1.5 Q -1.5 1.9 -1.55 -1.1 Z"/>', [card.whatsapp])}
-  ${contact(27, '<rect x="-1.4" y="-1.4" width="2.8" height="2.8" rx="0.8"/><circle r="0.68"/>', [card.instagram])}
-  ${contact(36.5, '<path d="M 0 1.6 Q -1.3 0 -1.3 -0.45 A 1.3 1.3 0 0 1 1.3 -0.45 Q 1.3 0 0 1.6 Z"/><circle cy="-0.45" r="0.38"/>', [street, rest.join(', ')])}`;
+  ${contact(17.5, CONTACT_ICONS.phone, [card.whatsapp])}
+  ${contact(27, CONTACT_ICONS.instagram, [card.instagram])}
+  ${contact(36.5, CONTACT_ICONS.pin, [street, rest.join(', ')])}`;
 }
 
 function buildCardBack(inkHex: string, audience: StampCardAudience): string {

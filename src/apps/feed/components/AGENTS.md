@@ -7,3 +7,4 @@
 - Each card stamp carries a blank "POIN ____" field beside its number pill, above the circle (never inside or below it); why: the admin writes the points earned per visit by hand.
 - The clean GGS Beauty brand stamp (`buildCleanBrandStampSvg`, Ø 40 mm — larger than the business card's stamp circles, which need a smaller stamp) is previewed from its own SVG string and downloaded as that SVG or a 600 DPI PNG in the active ink; why: preview must equal the file sent to the stamp maker.
 - The stamp-ready logo stamp uses original-emblem vector outlines for the scissors, roof, distinct crowns and interlocked monogram, shared by preview and exports; why: typed GGS letters do not preserve the logo shape.
+- The card front's contact icons (`CONTACT_ICONS`) are upright, symmetric outlines on a 24-unit grid centred on their white discs — an upright handset, never a tilted receiver; why: the owner found the earlier hand-drawn icons crooked.
