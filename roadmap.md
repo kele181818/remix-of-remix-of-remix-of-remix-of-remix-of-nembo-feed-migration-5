@@ -1,4 +1,5 @@
 # Tasks
+- [x] Tulis aturan telat lebih dari 15 menit dan tidak masuk tanpa izin di MOU; verifikasi PDF dan pratinjau.
 - [x] Isi Garut sebagai tempat tanda tangan semua MOU dan verifikasi PDF.
 - [x] Perbarui jabatan Sipa—Capster, Piping dan Rezha—Hair Stylist; verifikasi PDF dan pratinjau.
 - [x] Lengkapi masa kontrak satu tahun: 1 Desember 2026 sampai 1 Desember 2027; verifikasi PDF dan pratinjau.

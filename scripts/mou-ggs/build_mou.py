@@ -187,14 +187,16 @@ BLOCKS = [  # (pasal number or None, draw function)
     (2, pasal(2, 'Jam Kerja', numbered(
         'Jam masuk: pukul 09.00–21.00 WIB.',
         'Jam kerja disesuaikan dengan jadwal piket masing-masing.',
-        f'{P2} wajib hadir tepat waktu sesuai dengan jadwal.'))),
+        f'{P2} wajib hadir tepat waktu sesuai dengan jadwal.',
+        'Keterlambatan lebih dari 15 (lima belas) menit dikenai pemotongan upah sesuai ketentuan.'))),
     (3, pasal(3, 'Libur', numbered(
         f'{P2} berhak atas libur 1 (satu) hari dalam 1 (satu) minggu.',
         'Jadwal libur ditentukan bersama sesuai dengan kebutuhan operasional.'))),
     (4, pasal(4, 'Izin', numbered(
         f'{P2} wajib meminta izin apabila tidak masuk kerja.',
         'Izin disampaikan paling lambat 1 (satu) hari sebelumnya.',
-        'Tidak masuk kerja tanpa izin dianggap sebagai pelanggaran.'))),
+        'Tidak masuk kerja tanpa izin dianggap sebagai pelanggaran.',
+        'Tidak masuk kerja tanpa izin dikenai pemotongan gaji sesuai ketentuan.'))),
     (5, pasal(5, 'Sistem Bagi Hasil dan Gaji', p5)),
     (6, pasal(6, 'Hak dan Kewajiban', numbered(
         f'{P1} wajib membayarkan bagi hasil atau gaji {P2} sesuai dengan Pasal 5.',

@@ -71,6 +71,24 @@ class MouPayrollTest(unittest.TestCase):
                 self.assertIn('Imel Arga Wijaya', reader.pages[0].extract_text())
                 self.assertIn('Imel Arga Wijaya', reader.pages[-1].extract_text())
 
+    def test_late_over_fifteen_minutes_deducts_wage(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
+                self.assertIn('Keterlambatan lebih dari 15 (lima belas) menit dikenai pemotongan upah sesuai ketentuan.', text)
+
+    def test_absent_without_permission_deducts_salary(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
+                self.assertIn('Tidak masuk kerja tanpa izin dikenai pemotongan gaji sesuai ketentuan.', text)
+
     def test_payroll_amounts_are_blank(self):
         pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-a4.pdf'
         reader = PdfReader(pdf)
