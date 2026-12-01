@@ -9,7 +9,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_signing_place_is_garut(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 self.assertIn('Tempat, tanggal : Garut, 1 Desember 2026', PdfReader(pdf).pages[-1].extract_text())
@@ -17,7 +17,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_contract_period_in_every_mou(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
@@ -26,7 +26,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_owner_address_in_every_mou(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 text = PdfReader(pdf).pages[0].extract_text()
@@ -36,7 +36,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_agreement_date_is_today_requested_on_december_1(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 reader = PdfReader(pdf)
@@ -64,7 +64,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_owner_name_in_every_mou(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 reader = PdfReader(pdf)
@@ -74,7 +74,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_late_over_fifteen_minutes_deducts_wage(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
@@ -83,7 +83,7 @@ class MouPayrollTest(unittest.TestCase):
     def test_absent_without_permission_deducts_salary(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
-        self.assertEqual(len(pdfs), 7)
+        self.assertEqual(len(pdfs), 8)
         for pdf in pdfs:
             with self.subTest(pdf=pdf.name):
                 text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
@@ -109,6 +109,13 @@ class MouPayrollTest(unittest.TestCase):
         self.assertNotIn('kapster', text)
         self.assertIn('penghasilan karyawan menggunakan sistem bagi hasil', text)
         self.assertIn('karyawan', text)
+
+    def test_ismayanti_nailist(self):
+        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-ismayanti-a4.pdf'
+        text = PdfReader(pdf).pages[0].extract_text()
+        self.assertIn('ISMAYANTI', text)
+        self.assertIn('3205176309920001', text)
+        self.assertIn('Jabatan\n:\nNailist', text)
 
 
 if __name__ == '__main__':

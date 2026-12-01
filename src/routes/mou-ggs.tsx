@@ -3,10 +3,10 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const V = 24;
+const V = 25;
 const DOCS = [
   { slug: 'kosong', nama: 'Kosong', pdf: '/downloads/mou-ggs-a4.pdf', img: '/mou-ggs', file: 'MOU-GGS-A4.pdf' },
-  ...([['deni', 'Deni Anugrah Hidayat'], ['piping', 'Piping Handiana'], ['sipa', 'Sipa Nurpitri'], ['siti', 'Siti Fitriyah'], ['rezha', 'Rezha L. Safitrie'], ['anggi', 'Anggi Aviyani']] as [string, string][])
+  ...([['deni', 'Deni Anugrah Hidayat'], ['piping', 'Piping Handiana'], ['sipa', 'Sipa Nurpitri'], ['siti', 'Siti Fitriyah'], ['rezha', 'Rezha L. Safitrie'], ['anggi', 'Anggi Aviyani'], ['ismayanti', 'Ismayanti']] as [string, string][])
     .map(([slug, nama]) => ({ slug, nama, pdf: `/downloads/mou-ggs-${slug}-a4.pdf`, img: `/mou-ggs/${slug}`, file: `MOU-GGS-${nama.replace(/[^A-Za-z]+/g, '-')}.pdf` })),
 ];
 
