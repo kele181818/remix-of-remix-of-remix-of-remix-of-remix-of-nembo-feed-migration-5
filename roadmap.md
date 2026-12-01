@@ -1,4 +1,7 @@
 # Tasks
+- [x] Isi jabatan Hair Stylist untuk Sipa dan Piping; perbarui PDF dan pratinjau.
+- [x] Isi nama pemilik usaha pada seluruh MOU GGS dan verifikasi PDF.
+- [x] Isi jabatan Terapis untuk Anggi, Deni, dan Siti; perbarui PDF dan pratinjau.
 - [x] Move customer-card text outside the stamping circles and verify both exports.
 - [x] Add an outer GGS Beauty design for women with the free-creambath reward.
 - [x] Enrich the exterior with floral artwork and a more expressive frame while preserving blank stamp areas.

@@ -6,6 +6,35 @@ from pypdf import PdfReader
 
 
 class MouPayrollTest(unittest.TestCase):
+    def test_requested_therapist_positions(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        for slug in ('anggi', 'deni', 'siti'):
+            with self.subTest(employee=slug):
+                text = PdfReader(folder / f'mou-ggs-{slug}-a4.pdf').pages[0].extract_text()
+                self.assertIn('Jabatan\n:\nTerapis', text)
+        for slug in ('rezha',):
+            with self.subTest(employee=slug):
+                text = PdfReader(folder / f'mou-ggs-{slug}-a4.pdf').pages[0].extract_text()
+                self.assertIn('Jabatan\n:\nNo. KTP', text)
+
+    def test_sipa_hair_stylist(self):
+        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-sipa-a4.pdf'
+        self.assertIn('Jabatan\n:\nHair Stylist', PdfReader(pdf).pages[0].extract_text())
+
+    def test_piping_hair_stylist(self):
+        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-piping-a4.pdf'
+        self.assertIn('Jabatan\n:\nHair Stylist', PdfReader(pdf).pages[0].extract_text())
+
+    def test_owner_name_in_every_mou(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                reader = PdfReader(pdf)
+                self.assertIn('Imel Arga Wijaya', reader.pages[0].extract_text())
+                self.assertIn('Imel Arga Wijaya', reader.pages[-1].extract_text())
+
     def test_payroll_amounts_are_blank(self):
         pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-a4.pdf'
         reader = PdfReader(pdf)

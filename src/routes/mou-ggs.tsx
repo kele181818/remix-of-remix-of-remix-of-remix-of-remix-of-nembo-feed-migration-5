@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const V = 15;
+const V = 18;
 const DOCS = [
   { slug: 'kosong', nama: 'Kosong', pdf: '/downloads/mou-ggs-a4.pdf', img: '/mou-ggs', file: 'MOU-GGS-A4.pdf' },
   ...([['deni', 'Deni Anugrah Hidayat'], ['piping', 'Piping Handiana'], ['sipa', 'Sipa Nurpitri'], ['siti', 'Siti Fitriyah'], ['rezha', 'Rezha L. Safitrie'], ['anggi', 'Anggi Aviyani']] as [string, string][])
@@ -13,7 +13,7 @@ const DOCS = [
 export const Route = createFileRoute('/mou-ggs')({
   head: () => ({ meta: [
     { title: 'MOU GGS Beauty — Perjanjian Kerja A4' },
-    { name: 'description', content: 'Dokumen perjanjian kerja GGS Ganteng Geulis Studio, empat halaman A4 dengan kolom identitas kosong.' },
+    { name: 'description', content: 'Dokumen perjanjian kerja GGS Ganteng Geulis Studio, empat halaman A4 dengan tab dan PDF per karyawan.' },
     { property: 'og:title', content: 'MOU GGS Beauty — Perjanjian Kerja A4' },
     { property: 'og:description', content: 'Pratinjau dan unduh perjanjian kerja GGS Beauty dalam PDF A4.' },
     { property: 'og:type', content: 'website' },

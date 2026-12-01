@@ -27,6 +27,7 @@ BOTTOM = 52 + 22
 BODY = ParagraphStyle('b', fontName='Body', fontSize=10, leading=16, textColor=INK, alignment=4)
 LOGO = ImageReader(str(ROOT / 'public/nempo-feed/assets/ggs-beauty-logo.png'))
 P1, P2 = 'PIHAK PERTAMA', 'PIHAK KEDUA'
+OWNER = 'Imel Arga Wijaya'
 EMP = json.loads(os.environ.get('GGS_EMP', '{}'))  # optional employee identity for Pihak Kedua
 
 
@@ -95,7 +96,7 @@ def b_parties(c, y):
     y = para(c, y, 'Pada hari ini, ______________, tanggal ______ bulan ________________ tahun ________, '
                    'yang bertanda tangan di bawah ini:', gap=12)
     y = party(c, y, P1, 'Pemilik Usaha')
-    y = field(c, y, 'Nama')
+    y = field(c, y, 'Nama', value=OWNER)
     y = field(c, y, 'Nama Usaha', value='GGS Ganteng Geulis Studio')
     y = field(c, y, 'Alamat', lines=2)
     y -= 8
@@ -165,6 +166,7 @@ def p9(c, y):
     for x in (lx, rx):
         c.line(x - 78, y, x + 78, y)
         c.drawString(x - 74, y - 13, '('); c.drawRightString(x + 74, y - 13, ')')
+    c.setFillColor(INK); c.setFont('Bold', 9); c.drawCentredString(lx, y - 13, OWNER)
     if EMP.get('nama'):
         c.setFillColor(INK); c.setFont('Bold', 9); c.drawCentredString(rx, y - 13, EMP['nama'])
     y -= 46
