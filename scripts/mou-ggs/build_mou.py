@@ -1,6 +1,6 @@
 """Builds the GGS MOU A4 PDF. Usage: python scripts/mou-ggs/build_mou.py <out.pdf>
 Wording lives in the CONTENT section; amounts and terms follow the owner's sample."""
-import io, subprocess, sys
+import io, json, os, subprocess, sys
 from pathlib import Path
 from reportlab.pdfgen import canvas
 from reportlab.lib.pagesizes import A4
@@ -27,6 +27,7 @@ BOTTOM = 52 + 22
 BODY = ParagraphStyle('b', fontName='Body', fontSize=10, leading=16, textColor=INK, alignment=4)
 LOGO = ImageReader(str(ROOT / 'public/nempo-feed/assets/ggs-beauty-logo.png'))
 P1, P2 = 'PIHAK PERTAMA', 'PIHAK KEDUA'
+EMP = json.loads(os.environ.get('GGS_EMP', '{}'))  # optional employee identity for Pihak Kedua
 
 
 # ---------- drawing helpers: each takes (c, y) and returns the new y ----------
@@ -63,9 +64,10 @@ def rows(c, y, pairs, x=M + 46, colon=96):
 def field(c, y, label, lines=1, value=None):
     c.setFillColor(INK); c.setFont('Body', 10); c.drawString(M + 10, y - 13, label)
     c.drawString(M + 84, y - 13, ':')
+    vals = value if isinstance(value, list) else [value]
     for i in range(lines):
-        if value and i == 0:
-            c.setFont('Bold', 10); c.drawString(M + 96, y - 13, value)
+        if i < len(vals) and vals[i]:
+            c.setFont('Bold', 10); c.drawString(M + 96, y - 13, vals[i])
         else:
             c.setStrokeColor(LINE); c.setLineWidth(.7); c.line(M + 96, y - 16, W - M, y - 16)
         y -= 20
@@ -98,10 +100,10 @@ def b_parties(c, y):
     y = field(c, y, 'Alamat', lines=2)
     y -= 8
     y = party(c, y, P2, 'Karyawan GGS Beauty')
-    y = field(c, y, 'Nama')
-    y = field(c, y, 'Jabatan')
-    y = field(c, y, 'No. KTP')
-    y = field(c, y, 'Alamat', lines=2)
+    y = field(c, y, 'Nama', value=EMP.get('nama'))
+    y = field(c, y, 'Jabatan', value=EMP.get('jabatan'))
+    y = field(c, y, 'No. KTP', value=EMP.get('nik'))
+    y = field(c, y, 'Alamat', lines=2, value=EMP.get('alamat', []))
     y -= 8
     return para(c, y, f'{P1} dan {P2} sepakat mengadakan perjanjian kerja dengan ketentuan sebagai berikut:', gap=0)
 
@@ -163,6 +165,8 @@ def p9(c, y):
     for x in (lx, rx):
         c.line(x - 78, y, x + 78, y)
         c.drawString(x - 74, y - 13, '('); c.drawRightString(x + 74, y - 13, ')')
+    if EMP.get('nama'):
+        c.setFillColor(INK); c.setFont('Bold', 9); c.drawCentredString(rx, y - 13, EMP['nama'])
     y -= 46
     c.setFillColor(INK); c.setFont('Bold', 9); c.drawCentredString(W / 2, y, 'SAKSI (OPSIONAL)')
     y -= 54
