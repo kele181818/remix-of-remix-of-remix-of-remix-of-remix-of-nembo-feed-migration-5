@@ -5,29 +5,27 @@ import {
   GGS_LOYALTY_STAMP,
   STAMP_INK_PRESETS,
   STAMP_CARDS,
-  STAMP_STRIP,
-  STAMP_STRIP_SIZES,
+  STAMP_CARD,
+  STAMP_CARD_EXPORT_PX,
   STAMP_SLOTS,
   buildLoyaltyStampSvg,
-  buildStampStripSvg,
+  buildStampCardSvg,
   buildCleanBrandStampSvg,
   buildLogoStampSvg,
   GGS_CLEAN_STAMP,
   GGS_LOGO_STAMP,
-  stripExportPx,
   type StampInkId,
-  type StampStripVariant,
+  type StampCardSide,
   type StampCardAudience,
 } from './ggs-loyalty-stamp';
 import './GgsLoyaltyStamp.css';
 
 const mmToCm = (mm: number) => (mm / 10).toFixed(mm % 10 === 0 ? 0 : 1).replace('.', ',');
 
-const STRIP_VARIANTS: readonly { id: StampStripVariant; label: string; note: string }[] = [
-  { id: 'plain', label: 'Polos', note: 'Cuma 10 bulatan' },
-  { id: 'banded', label: 'Dengan judul', note: 'Ada nama & hadiah di atas' },
+const CARD_SIDES: readonly { id: StampCardSide; label: string; note: string }[] = [
+  { id: 'front', label: 'Depan', note: 'Kartu nama' },
+  { id: 'back', label: 'Belakang', note: '10 bulatan stempel' },
 ];
-
 
 const FONT_CSS_URL = 'https://fonts.googleapis.com/css2?family=DM+Sans:wght@700;800&display=swap';
 let embeddedFontCss: Promise<string> | null = null;
@@ -60,7 +58,6 @@ async function withEmbeddedFonts(markup: string): Promise<string> {
 export function GgsLoyaltyStamp() {
   const [audience, setAudience] = useState<StampCardAudience>('men');
   const [inkId, setInkId] = useState<StampInkId>('navy');
-  const [variant, setVariant] = useState<StampStripVariant>('banded');
   const [isExportingPng, setIsExportingPng] = useState(false);
   const [exportError, setExportError] = useState<string | null>(null);
 
@@ -69,14 +66,19 @@ export function GgsLoyaltyStamp() {
       id: 'magenta', label: 'Magenta GGS', hex: '#b81559', note: 'Warna khas GGS',
     };
 
-  const stripSize = STAMP_STRIP_SIZES[variant];
   const card = STAMP_CARDS[audience];
-  const stripPx = useMemo(() => stripExportPx(variant), [variant]);
+  const audienceSlug = audience === 'men' ? 'cowok' : 'cewek';
 
-  const stripMarkup = useMemo(
-    () => buildStampStripSvg(activeInk.hex, variant, audience),
-    [activeInk.hex, variant, audience],
+  const cardMarkup = useMemo(
+    () => ({
+      front: buildStampCardSvg(activeInk.hex, 'front', audience),
+      back: buildStampCardSvg(activeInk.hex, 'back', audience),
+    }),
+    [activeInk.hex, audience],
   );
+
+  const cardFileName = (side: StampCardSide, ext: string) =>
+    `ggs-kartu-stempel-${audienceSlug}-${side === 'front' ? 'depan' : 'belakang'}-${STAMP_CARD.widthMm}x${STAMP_CARD.heightMm}mm-${activeInk.id}.${ext}`;
 
   const circleMarkup = useMemo(
     () => buildLoyaltyStampSvg(activeInk.hex),
@@ -98,10 +100,10 @@ export function GgsLoyaltyStamp() {
     window.setTimeout(() => URL.revokeObjectURL(url), 15_000);
   };
 
-  const handleDownloadStripSvg = () => {
+  const handleDownloadCardSvg = (side: StampCardSide) => {
     downloadBlob(
-      new Blob([stripMarkup], { type: 'image/svg+xml;charset=utf-8' }),
-      `ggs-kartu-stempel-${audience === 'men' ? 'cowok' : 'cewek'}-${stripSize.widthMm}x${stripSize.heightMm}mm-${activeInk.id}.svg`,
+      new Blob([cardMarkup[side]], { type: 'image/svg+xml;charset=utf-8' }),
+      cardFileName(side, 'svg'),
     );
   };
 
@@ -146,19 +148,19 @@ export function GgsLoyaltyStamp() {
     }
   };
 
-  const handleDownloadStripPng = async () => {
+  const handleDownloadCardPng = async (side: StampCardSide) => {
     if (isExportingPng) return;
     setIsExportingPng(true);
     setExportError(null);
     try {
       await exportPng(
-        stripMarkup,
-        stripPx.width,
-        stripPx.height,
-        `ggs-kartu-stempel-${audience === 'men' ? 'cowok' : 'cewek'}-${stripSize.widthMm}x${stripSize.heightMm}mm-${STAMP_STRIP.exportDpi}dpi-${activeInk.id}.png`,
+        cardMarkup[side],
+        STAMP_CARD_EXPORT_PX.width,
+        STAMP_CARD_EXPORT_PX.height,
+        cardFileName(side, 'png'),
       );
     } catch {
-      setExportError('PNG kertas panjang gagal dibuat. Silakan coba lagi.');
+      setExportError('PNG kartu gagal dibuat. Silakan coba lagi.');
     } finally {
       setIsExportingPng(false);
     }
@@ -183,14 +185,14 @@ export function GgsLoyaltyStamp() {
   };
 
   return (
-    <section className="ggst-root" aria-label="Kertas panjang berisi 10 bulatan stempel">
+    <section className="ggst-root" aria-label="Kartu stempel pelanggan ukuran kartu nama, bolak-balik">
       <header className="ggst-header">
         <p className="ggst-eyebrow">KARTU STEMPEL PELANGGAN · {audience === 'men' ? 'KHUSUS COWOK' : 'KHUSUS CEWEK'}</p>
         <h1 className="ggst-title">
-          {card.brand} · 10 Bulatan Stempel Ø 4,5 cm
+          {card.brand} · Kartu Nama Bolak-Balik 9 × 5,5 cm
         </h1>
         <p className="ggst-meta">
-          Datang 10× {audience === 'men' ? 'gratis cukur' : 'gratis creambath'}
+          Depan kartu nama, belakang 10 stempel · datang 10× {audience === 'men' ? 'gratis cukur' : 'gratis creambath'}
         </p>
       </header>
 
@@ -210,41 +212,15 @@ export function GgsLoyaltyStamp() {
 
       <div className="ggst-size">
         <div className="ggst-size-box">
-          <span className="ggst-size-label">Panjang kertas</span>
-          <strong className="ggst-size-value">{mmToCm(stripSize.widthMm)} cm</strong>
-          <span className="ggst-size-sub">{stripSize.widthMm} mm</span>
+          <span className="ggst-size-label">Lebar kartu</span>
+          <strong className="ggst-size-value">{mmToCm(STAMP_CARD.widthMm)} cm</strong>
+          <span className="ggst-size-sub">{STAMP_CARD.widthMm} mm</span>
         </div>
         <div className="ggst-size-box">
-          <span className="ggst-size-label">Tinggi kertas</span>
-          <strong className="ggst-size-value">{mmToCm(stripSize.heightMm)} cm</strong>
-          <span className="ggst-size-sub">{stripSize.heightMm} mm</span>
+          <span className="ggst-size-label">Tinggi kartu</span>
+          <strong className="ggst-size-value">{mmToCm(STAMP_CARD.heightMm)} cm</strong>
+          <span className="ggst-size-sub">{STAMP_CARD.heightMm} mm</span>
         </div>
-      </div>
-
-      <div className="ggst-actions">
-        <button
-          type="button"
-          onClick={handleDownloadStripPng}
-          disabled={isExportingPng}
-          className="ggst-btn ggst-btn--primary"
-        >
-          {isExportingPng ? (
-            <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
-          ) : (
-            <Download className="h-4 w-4" aria-hidden="true" />
-          )}
-          {isExportingPng
-            ? 'Menyiapkan PNG…'
-            : `Download PNG · ${stripPx.width}×${stripPx.height} px`}
-        </button>
-        <button
-          type="button"
-          onClick={handleDownloadStripSvg}
-          className="ggst-btn ggst-btn--secondary"
-        >
-          <FileCode2 className="h-4 w-4" aria-hidden="true" />
-          Download SVG · {stripSize.widthMm}×{stripSize.heightMm} mm
-        </button>
       </div>
 
       {exportError && (
@@ -272,45 +248,54 @@ export function GgsLoyaltyStamp() {
         ))}
       </div>
 
-      <div className="ggst-inks" role="group" aria-label="Pilih model kertas">
-        {STRIP_VARIANTS.map((option) => (
-          <button
-            key={option.id}
-            type="button"
-            aria-pressed={option.id === variant}
-            onClick={() => setVariant(option.id)}
-            className="ggst-ink-btn"
-          >
-            <span className="ggst-variant-name">{option.label}</span>
-            <span className="ggst-variant-note">{option.note}</span>
-          </button>
-        ))}
-      </div>
-
-      <div className="ggst-stage ggst-stage--strip">
-        <div
-          className="ggst-strip-scroll"
-          role="img"
-          aria-label={`Pratinjau kertas panjang ${stripSize.widthMm} kali ${stripSize.heightMm} milimeter berisi 10 bulatan stempel diameter 45 milimeter`}
-        >
+      {CARD_SIDES.map((side) => (
+        <section key={side.id} className="ggst-card-side" aria-label={`Sisi ${side.label.toLowerCase()} kartu`}>
+          <h2 className="ggst-card-side-title">
+            {side.label} <span>· {side.note}</span>
+          </h2>
           <div
-            className="ggst-strip-svg"
+            className="ggst-card-svg"
+            data-testid={`ggst-card-${side.id}`}
             // The generated print file is shown as-is so the preview equals the download.
-            dangerouslySetInnerHTML={{ __html: stripMarkup }}
+            dangerouslySetInnerHTML={{ __html: cardMarkup[side.id] }}
           />
-        </div>
-        <div className="ggst-ruler ggst-ruler--strip" aria-label="Ukuran cetak kertas">
-          <span className="ggst-ruler-line" aria-hidden="true" />
-          <span>
-            {stripSize.widthMm} × {stripSize.heightMm} mm · {STAMP_STRIP.exportDpi} DPI ·{' '}
-            {STAMP_STRIP.count} bulatan Ø {STAMP_STRIP.diameterMm} mm
-          </span>
-          <span className="ggst-ruler-line" aria-hidden="true" />
-        </div>
+          <div className="ggst-actions">
+            <button
+              type="button"
+              onClick={() => void handleDownloadCardPng(side.id)}
+              disabled={isExportingPng}
+              className="ggst-btn ggst-btn--primary"
+            >
+              {isExportingPng ? (
+                <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+              ) : (
+                <Download className="h-4 w-4" aria-hidden="true" />
+              )}
+              {isExportingPng ? 'Menyiapkan PNG…' : `Download PNG ${side.label} · ${STAMP_CARD.exportDpi} DPI`}
+            </button>
+            <button
+              type="button"
+              onClick={() => handleDownloadCardSvg(side.id)}
+              className="ggst-btn ggst-btn--secondary"
+            >
+              <FileCode2 className="h-4 w-4" aria-hidden="true" />
+              Download SVG {side.label}
+            </button>
+          </div>
+        </section>
+      ))}
+
+      <div className="ggst-ruler ggst-ruler--strip" aria-label="Ukuran cetak kartu">
+        <span className="ggst-ruler-line" aria-hidden="true" />
+        <span>
+          {STAMP_CARD.widthMm} × {STAMP_CARD.heightMm} mm · {STAMP_CARD.exportDpi} DPI ·{' '}
+          {STAMP_CARD.count} bulatan Ø {STAMP_CARD.circleMm} mm
+        </span>
+        <span className="ggst-ruler-line" aria-hidden="true" />
       </div>
 
       <section className="ggst-circle-details" aria-label="Stempel GGS Beauty bersih">
-        <h3 className="ggst-circle-summary">Stempel GGS Beauty bersih · Ø 4 cm (untuk mengecap tiap bulatan)</h3>
+        <h3 className="ggst-circle-summary">Stempel GGS Beauty bersih · Ø 4 cm</h3>
         <div className="ggst-stage">
           <div className="ggst-svg-wrap" dangerouslySetInnerHTML={{ __html: cleanMarkup }} />
         </div>
@@ -545,11 +530,10 @@ export function GgsLoyaltyStamp() {
       </details>
 
       <p className="ggst-note">
-        Kertas {mmToCm(stripSize.widthMm)} × {mmToCm(stripSize.heightMm)} cm memuat{' '}
-        {STAMP_STRIP.count} bulatan Ø 4,5 cm berjajar, masing-masing berjarak{' '}
-        {STAMP_STRIP.gapMm} mm sebagai garis potong. Pilih <strong>Hitam Master</strong> lalu unduh{' '}
-        <strong>SVG ({stripSize.widthMm}×{stripSize.heightMm} mm)</strong> atau{' '}
-        <strong>PNG {STAMP_STRIP.exportDpi} DPI</strong> untuk langsung dicetak.
+        Kartu {mmToCm(STAMP_CARD.widthMm)} × {mmToCm(STAMP_CARD.heightMm)} cm dicetak bolak-balik: sisi{' '}
+        <strong>depan</strong> kartu nama, sisi <strong>belakang</strong> {STAMP_CARD.count} bulatan stempel
+        Ø {STAMP_CARD.circleMm} mm. Unduh kedua sisi sebagai <strong>SVG</strong> atau{' '}
+        <strong>PNG {STAMP_CARD.exportDpi} DPI</strong>, lalu minta percetakan mencetaknya bolak-balik.
       </p>
     </section>
   );

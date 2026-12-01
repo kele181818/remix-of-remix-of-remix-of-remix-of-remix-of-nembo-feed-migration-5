@@ -1,6 +1,12 @@
 import { GGS_LOGO_EMBLEM_PATH } from './ggs-logo-stamp-path';
-import hairSilhouette from '@/assets/ggs-beauty-woman-hair-silhouette.png?inline';
-import menHairSilhouette from '@/assets/ggs-men-hair-profile-gold.png?inline';
+import womenLogo from '@/assets/ggs-beauty-logo-card.png?inline';
+import menLogo from '@/assets/ggs-men-logo-white.png?inline';
+
+/** Each audience's own logo on the card front: placement in mm, keeping the artwork's proportions. */
+const CARD_LOGOS = {
+  women: { href: womenLogo, x: 7.5, y: 10.5, width: 34, height: 34 },
+  men: { href: menLogo, x: 11, y: 9, width: 27, height: 37 },
+} as const;
 
 export type StampInkId = 'magenta' | 'navy' | 'black';
 
@@ -43,10 +49,12 @@ export const STAMP_SLOTS = Array.from({ length: GGS_LOYALTY_STAMP.stampCount }, 
   };
 });
 
-/* ============ Long strip of paper with 10 round stamps ============ */
+/* ============ Business-card sized loyalty card, printed on both sides ============ */
 
-export type StampStripVariant = 'plain' | 'banded';
 export type StampCardAudience = 'women' | 'men';
+export type StampCardSide = 'front' | 'back';
+
+const GGS_CARD_ADDRESS = 'Jl. Cimanuk No. 309, Sukagalih, Garut';
 
 export const GGS_BEAUTY_CARD = {
   brand: 'GGS Beauty',
@@ -55,6 +63,7 @@ export const GGS_BEAUTY_CARD = {
   reward: 'GRATIS CREAMBATH',
   whatsapp: '0823-4277-7723',
   instagram: '@ggsbeauty.hair.co',
+  address: GGS_CARD_ADDRESS,
 } as const;
 
 export const GGS_MEN_CARD = {
@@ -64,140 +73,128 @@ export const GGS_MEN_CARD = {
   reward: 'GRATIS CUKUR',
   whatsapp: '0813-3335-9200',
   instagram: '@hairstudio.ggs.grt',
+  address: GGS_CARD_ADDRESS,
 } as const;
 
 export const STAMP_CARDS = { women: GGS_BEAUTY_CARD, men: GGS_MEN_CARD } as const;
 
-export const STAMP_STRIP = {
+/** Standard Indonesian business card, 9 × 5.5 cm. Front = name card, back = ten stamp circles. */
+export const STAMP_CARD = {
+  widthMm: 90,
+  heightMm: 55,
   count: 10,
-  diameterMm: 45,
-  gapMm: 3,
-  marginMm: 5,
-  bandMm: 25,
-  exportDpi: 450, // highest that stays under iPhone/iPad's ~16.7 MP canvas limit for the 487 × 80 mm strip
+  columns: 5,
+  circleMm: 13,
+  gapMm: 3.5,
+  rowPitchMm: 18.5,
+  firstRowCenterMm: 23,
+  bandMm: 9,
+  exportDpi: 600,
 } as const;
 
-/** 5 + 10×45 + 9×3 + 5 = 487 mm */
-export const STRIP_LENGTH_MM =
-  STAMP_STRIP.marginMm * 2 +
-  STAMP_STRIP.count * STAMP_STRIP.diameterMm +
-  (STAMP_STRIP.count - 1) * STAMP_STRIP.gapMm;
+export const STAMP_CARD_EXPORT_PX = {
+  width: Math.round((STAMP_CARD.widthMm / 25.4) * STAMP_CARD.exportDpi),
+  height: Math.round((STAMP_CARD.heightMm / 25.4) * STAMP_CARD.exportDpi),
+} as const;
 
-/** 5 + 45 + 5 = 55 mm */
-export const STRIP_HEIGHT_PLAIN_MM = STAMP_STRIP.diameterMm + STAMP_STRIP.marginMm * 2;
+const CARD_SIDE_MARGIN_MM =
+  (STAMP_CARD.widthMm -
+    STAMP_CARD.columns * STAMP_CARD.circleMm -
+    (STAMP_CARD.columns - 1) * STAMP_CARD.gapMm) /
+  2;
 
-/** 25 + 5 + 45 + 5 = 80 mm */
-export const STRIP_HEIGHT_BANDED_MM =
-  STAMP_STRIP.bandMm +
-  STAMP_STRIP.marginMm +
-  STAMP_STRIP.diameterMm +
-  STAMP_STRIP.marginMm;
-
-export const STAMP_STRIP_SIZES: Record<StampStripVariant, { widthMm: number; heightMm: number }> = {
-  plain: { widthMm: STRIP_LENGTH_MM, heightMm: STRIP_HEIGHT_PLAIN_MM },
-  banded: { widthMm: STRIP_LENGTH_MM, heightMm: STRIP_HEIGHT_BANDED_MM },
-};
-
-export function stripExportPx(variant: StampStripVariant) {
-  const { widthMm, heightMm } = STAMP_STRIP_SIZES[variant];
-  const toPx = (mm: number) => Math.round((mm / 25.4) * STAMP_STRIP.exportDpi);
-  return { width: toPx(widthMm), height: toPx(heightMm) };
-}
-
-/** x centre of every round stamp on the strip, measured in mm from the left paper edge. */
-export const STAMP_STRIP_CELLS = Array.from({ length: STAMP_STRIP.count }, (_, i) => ({
+/** Centre of every stamp circle on the back, in mm from the top-left paper corner. */
+export const STAMP_CARD_CELLS = Array.from({ length: STAMP_CARD.count }, (_, i) => ({
   number: i + 1,
-  offsetX: STAMP_STRIP.marginMm + STAMP_STRIP.diameterMm / 2 + i * (STAMP_STRIP.diameterMm + STAMP_STRIP.gapMm),
-  isReward: i + 1 === STAMP_STRIP.count,
+  cx: CARD_SIDE_MARGIN_MM + STAMP_CARD.circleMm / 2 + (i % STAMP_CARD.columns) * (STAMP_CARD.circleMm + STAMP_CARD.gapMm),
+  cy: STAMP_CARD.firstRowCenterMm + Math.floor(i / STAMP_CARD.columns) * STAMP_CARD.rowPitchMm,
+  isReward: i + 1 === STAMP_CARD.count,
 }));
 
-/** y centre of the round stamps for a given strip variant, in mm from the top paper edge. */
-export function stripStampCenterY(variant: StampStripVariant) {
-  return variant === 'banded'
-    ? STAMP_STRIP.bandMm + STAMP_STRIP.marginMm + STAMP_STRIP.diameterMm / 2
-    : STRIP_HEIGHT_PLAIN_MM / 2;
-}
-
-/** Visit labels sit above the full 45 mm stamping area, never inside it. */
-export function stripStampLabelY(variant: StampStripVariant) {
-  return stripStampCenterY(variant) - STAMP_STRIP.diameterMm / 2 - 2;
-}
+/** Baseline of the number + POIN line, just above each circle and never inside or below it. */
+export const stampCardLabelY = (cy: number) => cy - STAMP_CARD.circleMm / 2 - 1.1;
 
 const escapeXml = (value: string) =>
   value.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 
-/**
- * Builds a print-ready vector SVG of the long strip of paper carrying ten Ø 45 mm
- * round stamps in one row. 1 SVG unit = 1 mm, so width/height carry real millimetres.
- */
-export function buildStampStripSvg(inkHex: string, variant: StampStripVariant = 'plain', audience: StampCardAudience = 'women'): string {
+const SANS = `font-family="Arial, Helvetica, sans-serif"`;
+const SERIF = `font-family="Georgia, 'Times New Roman', serif"`;
+
+const dotCluster = (x: number, y: number, fill: string, opacity: number) =>
+  [0, 1, 2]
+    .flatMap((row) => [0, 1, 2].filter((col) => (row + col) % 2 === 0 || row === 1).map((col) =>
+      `<circle cx="${x + col * 1.7}" cy="${y + row * 1.7}" r="0.42" fill="${fill}" fill-opacity="${opacity}"/>`))
+    .join('');
+
+function buildCardFront(inkHex: string, audience: StampCardAudience): string {
   const card = STAMP_CARDS[audience];
-  const { widthMm, heightMm } = STAMP_STRIP_SIZES[variant];
-  const cy = stripStampCenterY(variant);
-  const rightEdge = widthMm - STAMP_STRIP.marginMm;
+  const logo = CARD_LOGOS[audience];
+  const { widthMm: w, heightMm: h } = STAMP_CARD;
+  const contact = (y: number, icon: string, lines: readonly string[]) => `<g>
+    <circle cx="54.5" cy="${y}" r="2.7" fill="#ffffff"/>
+    <g transform="translate(54.5 ${y})" fill="none" stroke="${inkHex}" stroke-width="0.42" stroke-linecap="round" stroke-linejoin="round">${icon}</g>
+    ${lines.map((line, i) => `<text x="59.2" y="${y + 0.95 - (lines.length - 1) * 1.6 + i * 3.2}" ${SANS} font-size="2.55" font-weight="700" fill="#ffffff">${escapeXml(line)}</text>`).join('')}
+  </g>`;
+  const [street = '', ...rest] = card.address.split(', ');
 
-  const silhouetteImage = (x: number, y: number, size: number) =>
-    `<svg x="${x}" y="${y}" width="${size}" height="${size}" viewBox="0 0 1024 1024"><use href="#ggs-beauty-hair"/></svg>`;
-
-  const cutMarks = STAMP_STRIP_CELLS.slice(0, -1)
-    .map((cell) => {
-      const x = cell.offsetX + STAMP_STRIP.diameterMm / 2 + STAMP_STRIP.gapMm / 2;
-      return `<line x1="${x}" y1="${variant === 'banded' ? 30 : 2}" x2="${x}" y2="${heightMm - 2}" stroke="${inkHex}" stroke-width="0.25" stroke-opacity="0.25" stroke-dasharray="1 1.6"/>`;
-    })
-    .join('\n  ');
-
-  const cells = STAMP_STRIP_CELLS.map((cell) => `<g>
-    ${variant === 'banded' ? `<circle cx="${cell.offsetX}" cy="${cy}" r="23.2" fill="none" stroke="${inkHex}" stroke-width="0.25" stroke-dasharray="0.4 0.8"/>
-    <circle cx="${cell.offsetX}" cy="${cy}" r="22.5" fill="#ffffff"/>
-    <rect x="${cell.offsetX - 3.2}" y="${stripStampLabelY(variant) - 2.9}" width="6.4" height="3.4" rx="1.7" fill="${inkHex}"/>` : ''}
-    <circle cx="${cell.offsetX}" cy="${cy}" r="22.25" fill="none" stroke="${inkHex}" stroke-width="0.5"/>
-    <text x="${cell.offsetX}" y="${stripStampLabelY(variant)}" text-anchor="middle" font-family="'DM Sans', Arial, sans-serif" font-size="2.5" font-weight="800" fill="${variant === 'banded' ? '#ffffff' : inkHex}">${cell.number}</text>
-    <text x="${cell.offsetX + 5}" y="${stripStampLabelY(variant)}" font-family="'DM Sans', Arial, sans-serif" font-size="2.2" font-weight="800" letter-spacing="0.2" fill="${inkHex}">POIN</text>
-    <line x1="${cell.offsetX + 11.6}" y1="${stripStampLabelY(variant) + 0.3}" x2="${cell.offsetX + 21}" y2="${stripStampLabelY(variant) + 0.3}" stroke="${inkHex}" stroke-width="0.25"/>
-  </g>`).join('\n  ');
-
-  const band =
-    variant === 'banded'
-      ? `<defs>
-    <image id="ggs-beauty-hair" href="${audience === 'men' ? menHairSilhouette : hairSilhouette}" width="1024" height="1024"/>
-    <pattern id="ggs-beauty-salon-pattern" width="32" height="16" patternUnits="userSpaceOnUse">
-      <path d="M -8 16 Q 0 -4 8 8 T 24 8 T 40 8 M -6 16 Q 2 -2 10 10 T 26 10 T 42 10" fill="none" stroke="${inkHex}" stroke-width="0.2" stroke-opacity="0.1"/>
-    </pattern>
-    <mask id="ggs-beauty-exterior">
-      <rect width="${widthMm}" height="${heightMm}" fill="#ffffff"/>
-      ${STAMP_STRIP_CELLS.map((cell) => `<circle cx="${cell.offsetX}" cy="${cy}" r="23.5" fill="#000000"/>`).join('')}
-    </mask>
+  return `<defs>
+    <clipPath id="ggs-card-front-clip-${audience}"><rect width="${w}" height="${h}"/></clipPath>
   </defs>
-  <rect width="${widthMm}" height="${heightMm}" fill="${inkHex}" fill-opacity="0.09"/>
-  <rect width="${widthMm}" height="${heightMm}" fill="url(#ggs-beauty-salon-pattern)"/>
-  <g mask="url(#ggs-beauty-exterior)">
-    ${[0, 0.5, 1].map((dy) => `<path d="M 0 ${heightMm - 2.6 + dy} Q 60 ${heightMm - 4 + dy} 122 ${heightMm - 2.6 + dy} T 244 ${heightMm - 2.6 + dy} T 366 ${heightMm - 2.6 + dy} T 488 ${heightMm - 2.6 + dy}" fill="none" stroke="${inkHex}" stroke-width="0.6" stroke-opacity="0.25"/>`).join('')}
+  <rect width="${w}" height="${h}" fill="${inkHex}"/>
+  <g clip-path="url(#ggs-card-front-clip-${audience})">
+    <circle cx="${w}" cy="0" r="12.5" fill="#ffffff" fill-opacity="0.2"/>
+    <circle cx="${w}" cy="0" r="15.5" fill="none" stroke="#ffffff" stroke-width="0.25" stroke-opacity="0.7"/>
+    <circle cx="0" cy="${h}" r="8" fill="#ffffff" fill-opacity="0.2"/>
+    <circle cx="0" cy="${h}" r="10.5" fill="none" stroke="#ffffff" stroke-width="0.25" stroke-opacity="0.7"/>
   </g>
-  <rect x="0" y="0" width="${widthMm}" height="24" fill="${inkHex}"/>
-  <rect x="2" y="2" width="${widthMm - 4}" height="20" rx="1" fill="none" stroke="#ffffff" stroke-width="0.3" stroke-opacity="0.55"/>
-  ${silhouetteImage(4, 0.5, 23)}
-  ${silhouetteImage(290, 0.5, 23)}
-  <path d="M 153 5 V 19 M 329 5 V 19" stroke="#ffffff" stroke-width="0.3" stroke-opacity="0.4"/>
-  <g transform="translate(166 12.3) scale(0.45)" fill="none" stroke="#ffffff" stroke-width="1.1" stroke-linecap="round" stroke-linejoin="round">
-    <path d="M 1 0 H 2.5 L 3.5 2 L 2.5 3 Q 3.5 5 5 5.5 L 6 4.5 L 8 5.5 V 7 Q 1 8 0 1 Z"/>
-  </g>
-  <text x="171.5" y="15.5" font-family="Arial, sans-serif" font-size="3.8" font-weight="700" fill="#ffffff">${escapeXml(card.whatsapp)}</text>
-  <g transform="translate(201 12.6) scale(0.5)" fill="none" stroke="#ffffff" stroke-width="1">
-    <rect width="7" height="7" rx="2"/><circle cx="3.5" cy="3.5" r="1.7"/><circle cx="5.6" cy="1.4" r="0.3"/>
-  </g>
-  <text x="206.5" y="15.5" font-family="Arial, sans-serif" font-size="3.8" font-weight="700" fill="#ffffff">${escapeXml(card.instagram)}</text>
-  <text x="32" y="14.5" font-family="Georgia, serif" font-size="12" font-style="${audience === 'men' ? 'normal' : 'italic'}" fill="#ffffff">${escapeXml(card.brand)}</text>
-  <text x="32" y="21" font-family="Arial, sans-serif" font-size="3" font-weight="700" fill="#ffffff">${escapeXml(card.subtitle)}</text>
-  <text x="${rightEdge - 18}" y="9" text-anchor="end" font-family="Arial, sans-serif" font-size="3.5" font-weight="700" fill="#ffffff">SETELAH ${card.visitsRequired}× KUNJUNGAN</text>
-  <text x="${rightEdge - 18}" y="18.5" text-anchor="end" font-family="Georgia, serif" font-size="7.5" fill="#ffffff">${escapeXml(card.reward)}</text>`
-      : '';
+  ${dotCluster(4.5, 4.5, '#ffffff', 0.55)}
+  ${dotCluster(w - 8.5, h - 8.5, '#ffffff', 0.55)}
+  <image href="${logo.href}" x="${logo.x}" y="${logo.y}" width="${logo.width}" height="${logo.height}" preserveAspectRatio="xMidYMid meet"><title>Logo ${escapeXml(card.brand)}</title></image>
+  <line x1="47.5" y1="11" x2="47.5" y2="44" stroke="#ffffff" stroke-width="0.25" stroke-opacity="0.7"/>
+  ${contact(17.5, '<path d="M -1.25 -1.45 H -0.55 L -0.1 -0.5 L -0.6 0 Q -0.1 0.9 0.65 1.15 L 1.1 0.65 L 1.6 1.1 V 1.5 Q -1.5 1.9 -1.55 -1.1 Z"/>', [card.whatsapp])}
+  ${contact(27, '<rect x="-1.4" y="-1.4" width="2.8" height="2.8" rx="0.8"/><circle r="0.68"/>', [card.instagram])}
+  ${contact(36.5, '<path d="M 0 1.6 Q -1.3 0 -1.3 -0.45 A 1.3 1.3 0 0 1 1.3 -0.45 Q 1.3 0 0 1.6 Z"/><circle cy="-0.45" r="0.38"/>', [street, rest.join(', ')])}`;
+}
 
+function buildCardBack(inkHex: string, audience: StampCardAudience): string {
+  const card = STAMP_CARDS[audience];
+  const { widthMm: w, heightMm: h, bandMm, circleMm } = STAMP_CARD;
+  const r = circleMm / 2;
+
+  const cells = STAMP_CARD_CELLS.map(({ number, cx, cy, isReward }) => {
+    const labelY = stampCardLabelY(cy);
+    return `<g>
+    <circle cx="${cx}" cy="${cy}" r="${r - 0.2}" fill="#ffffff" stroke="${inkHex}" stroke-width="0.4"/>${isReward ? `
+    <circle cx="${cx}" cy="${cy}" r="${r - 1.3}" fill="none" stroke="${inkHex}" stroke-width="0.25" stroke-dasharray="0.5 0.7"/>` : ''}
+    <rect x="${cx - 6.5}" y="${labelY - 1.85}" width="3" height="2.4" rx="1.2" fill="${inkHex}"/>
+    <text x="${cx - 5}" y="${labelY}" text-anchor="middle" ${SANS} font-size="1.7" font-weight="700" fill="#ffffff">${number}</text>
+    <text x="${cx - 3}" y="${labelY}" ${SANS} font-size="1.4" font-weight="700" fill="${inkHex}">POIN</text>
+    <line x1="${cx + 1}" y1="${labelY + 0.2}" x2="${cx + 6.5}" y2="${labelY + 0.2}" stroke="${inkHex}" stroke-width="0.2"/>
+  </g>`;
+  }).join('\n  ');
+
+  return `<rect width="${w}" height="${h}" fill="${inkHex}" fill-opacity="0.07"/>
+  <rect width="${w}" height="${bandMm}" fill="${inkHex}"/>
+  <text x="5" y="6.3" ${SERIF} font-size="4.6" font-style="${audience === 'men' ? 'normal' : 'italic'}" fill="#ffffff">${escapeXml(card.brand)}</text>
+  <text x="${w - 5}" y="4" text-anchor="end" ${SANS} font-size="1.7" font-weight="700" letter-spacing="0.3" fill="#ffffff" fill-opacity="0.9">SETELAH ${card.visitsRequired}× KUNJUNGAN</text>
+  <text x="${w - 5}" y="7.4" text-anchor="end" ${SANS} font-size="2.9" font-weight="700" fill="#ffffff">${escapeXml(card.reward)}</text>
+  ${cells}`;
+}
+
+/**
+ * Builds one side of the print-ready loyalty card at business-card size.
+ * 1 SVG unit = 1 mm, so width/height carry the real 90 × 55 mm.
+ */
+export function buildStampCardSvg(inkHex: string, side: StampCardSide, audience: StampCardAudience = 'women'): string {
+  const card = STAMP_CARDS[audience];
+  const { widthMm, heightMm } = STAMP_CARD;
+  const label = side === 'front'
+    ? `Sisi depan kartu nama ${escapeXml(card.brand)}`
+    : `Sisi belakang kartu ${escapeXml(card.brand)} berisi ${STAMP_CARD.count} bulatan stempel`;
   return `<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${widthMm} ${heightMm}" role="img" aria-label="Kartu ${escapeXml(card.brand)} ${widthMm} mm × ${heightMm} mm berisi ${STAMP_STRIP.count} bulatan kosong berdiameter 45 mm">
+<svg xmlns="http://www.w3.org/2000/svg" width="${widthMm}mm" height="${heightMm}mm" viewBox="0 0 ${widthMm} ${heightMm}" role="img" aria-label="${label}, ${widthMm} mm × ${heightMm} mm">
   <rect x="0" y="0" width="${widthMm}" height="${heightMm}" fill="#ffffff"/>
-  ${band}
-  ${cutMarks}
-  ${cells}
+  ${side === 'front' ? buildCardFront(inkHex, audience) : buildCardBack(inkHex, audience)}
 </svg>`;
 }
 

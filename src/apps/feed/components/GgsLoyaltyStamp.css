@@ -218,30 +218,38 @@
   color: var(--ggst-muted);
 }
 
-/* ---- Long strip preview ---- */
+/* ---- Business-card preview ---- */
 
-.ggst-stage--strip {
-  max-width: 100%;
-  aspect-ratio: auto;
-  padding: 0.9rem;
-  gap: 0.6rem;
-}
-
-.ggst-strip-scroll {
+.ggst-card-side {
   width: 100%;
-  overflow-x: auto;
-  overflow-y: hidden;
-  padding-bottom: 0.4rem;
-  -webkit-overflow-scrolling: touch;
+  max-width: 560px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.7rem;
 }
 
-.ggst-strip-svg {
-  width: 1470px;
-  max-width: none;
-  outline: 1px dashed color-mix(in oklch, var(--ggst-border) 80%, transparent);
+.ggst-card-side-title {
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: var(--ggst-accent);
 }
 
-.ggst-strip-svg svg {
+.ggst-card-side-title span {
+  font-weight: 600;
+  color: var(--ggst-muted);
+}
+
+.ggst-card-svg {
+  width: 100%;
+  border-radius: 0.5rem;
+  overflow: hidden;
+  border: 1px solid var(--ggst-border);
+  box-shadow: var(--ggst-shadow);
+}
+
+.ggst-card-svg svg {
   width: 100%;
   height: auto;
   display: block;

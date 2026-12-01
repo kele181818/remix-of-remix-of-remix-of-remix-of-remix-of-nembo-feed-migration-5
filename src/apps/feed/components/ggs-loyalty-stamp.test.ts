@@ -6,18 +6,13 @@ import {
   GGS_LOYALTY_STAMP,
   GGS_BEAUTY_CARD,
   GGS_MEN_CARD,
-  STAMP_STRIP,
-  STAMP_STRIP_CELLS,
-  STAMP_STRIP_SIZES,
-  STRIP_HEIGHT_BANDED_MM,
-  STRIP_HEIGHT_PLAIN_MM,
-  STRIP_LENGTH_MM,
+  STAMP_CARD,
+  STAMP_CARD_CELLS,
+  STAMP_CARD_EXPORT_PX,
   STAMP_SLOTS,
   buildLoyaltyStampSvg,
-  buildStampStripSvg,
-  stripExportPx,
-  stripStampCenterY,
-  stripStampLabelY,
+  buildStampCardSvg,
+  stampCardLabelY,
 } from './ggs-loyalty-stamp';
 
 describe('GGS 10-stamp round loyalty stamp spec', () => {
@@ -45,10 +40,15 @@ describe('GGS 10-stamp round loyalty stamp spec', () => {
   });
 });
 
-describe('GGS long strip of paper carrying ten Ø 45 mm round stamps', () => {
+describe('GGS loyalty card at business-card size, printed on both sides', () => {
   it('awards men a free haircut after exactly ten visits', () => {
     expect(GGS_MEN_CARD.visitsRequired).toBe(10);
     expect(GGS_MEN_CARD.reward).toBe('GRATIS CUKUR');
+  });
+
+  it('awards women a free creambath after ten visits', () => {
+    expect(GGS_BEAUTY_CARD.visitsRequired).toBe(10);
+    expect(GGS_BEAUTY_CARD.reward).toBe('GRATIS CREAMBATH');
   });
 
   it('uses the men’s own WhatsApp contact rather than the women’s', () => {
@@ -61,106 +61,80 @@ describe('GGS long strip of paper carrying ten Ø 45 mm round stamps', () => {
     expect(GGS_MEN_CARD.instagram).not.toBe(GGS_BEAUTY_CARD.instagram);
   });
 
-  it('makes the plain strip exactly 487 mm long and 55 mm tall', () => {
-    expect(STRIP_LENGTH_MM).toBe(487);
-    expect(STRIP_HEIGHT_PLAIN_MM).toBe(55);
-    expect(STAMP_STRIP_SIZES.plain).toEqual({ widthMm: 487, heightMm: 55 });
-  });
-
-  it('makes the titled strip exactly 487 mm long and 80 mm tall', () => {
-    expect(STRIP_HEIGHT_BANDED_MM).toBe(80);
-    expect(STAMP_STRIP_SIZES.banded).toEqual({ widthMm: 487, heightMm: 80 });
-  });
-
-  it('places 10 non-overlapping Ø 45 mm circles inside the paper with a 5 mm margin', () => {
-    expect(STAMP_STRIP_CELLS).toHaveLength(10);
-    expect(STAMP_STRIP_CELLS.map((c) => c.number)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10]);
-    expect(STAMP_STRIP_CELLS[0]?.offsetX).toBe(27.5);
-    const last = STAMP_STRIP_CELLS[STAMP_STRIP_CELLS.length - 1];
-    if (!last) throw new Error('Missing last stamp circle');
-    expect(last.offsetX + STAMP_STRIP.diameterMm / 2).toBe(STRIP_LENGTH_MM - STAMP_STRIP.marginMm);
-    const radii = STAMP_STRIP_CELLS.map((c) => c.offsetX + STAMP_STRIP.diameterMm / 2);
-    expect(radii[0]).toBeGreaterThanOrEqual(STAMP_STRIP.marginMm);
-    STAMP_STRIP_CELLS.slice(1).forEach((cell, i) => {
-      const previous = STAMP_STRIP_CELLS[i];
-      if (!previous) throw new Error('Missing previous stamp circle');
-      const gap = cell.offsetX - previous.offsetX - STAMP_STRIP.diameterMm;
-      expect(gap).toBe(STAMP_STRIP.gapMm);
-    });
-  });
-
-  it('keeps the whole circle inside the paper for both variants', () => {
-    (['plain', 'banded'] as const).forEach((variant) => {
-      const cy = stripStampCenterY(variant);
-      const { heightMm } = STAMP_STRIP_SIZES[variant];
-      expect(cy - STAMP_STRIP.diameterMm / 2).toBeGreaterThanOrEqual(STAMP_STRIP.marginMm);
-      expect(cy + STAMP_STRIP.diameterMm / 2).toBeLessThanOrEqual(heightMm - STAMP_STRIP.marginMm);
-    });
-  });
-
-  it('keeps visit labels outside the entire 45 mm stamping area in both models', () => {
-    for (const variant of ['plain', 'banded'] as const) {
-      const circleTop = stripStampCenterY(variant) - 45 / 2;
-      const labelBaseline = stripStampLabelY(variant);
-      expect(labelBaseline).toBeLessThan(circleTop);
-      expect(circleTop - labelBaseline).toBe(2);
-      expect(labelBaseline - 2.5).toBeGreaterThanOrEqual(0);
+  it('makes both sides exactly business-card size, 90 mm × 55 mm', () => {
+    expect(STAMP_CARD.widthMm).toBe(90);
+    expect(STAMP_CARD.heightMm).toBe(55);
+    for (const side of ['front', 'back'] as const) {
+      const svg = buildStampCardSvg('#111111', side, 'men');
+      expect(svg).toContain('width="90mm" height="55mm"');
+      expect(svg).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#)/);
     }
+    expect(STAMP_CARD_EXPORT_PX).toEqual({ width: 2126, height: 1299 });
   });
 
-  it('exports the plain strip as a 487 mm × 55 mm SVG holding all ten numbered circles', () => {
-    const svg = buildStampStripSvg('#111111', 'plain');
-    expect(svg).toContain('width="487mm"');
-    expect(svg).toContain('height="55mm"');
-    STAMP_STRIP_CELLS.forEach((cell) => {
-      expect(svg).toContain(`>${cell.number}</text>`);
-    });
-    expect(svg).not.toMatch(/&(?!amp;|lt;|gt;|quot;|apos;|#)/);
+  it('puts the name card on the front: logo and contacts, no stamp circles', () => {
+    const svg = buildStampCardSvg('#0f2942', 'front', 'men');
+    expect(svg).toContain('<title>Logo GGS Barber</title>');
+    expect(svg).toContain('>0813-3335-9200</text>');
+    expect(svg).toContain('>@hairstudio.ggs.grt</text>');
+    expect(svg).not.toContain('>POIN</text>');
+    expect(svg).not.toContain('0823-4277-7723');
   });
 
-  it('puts the women’s brand and reward in the titled strip without changing its length', () => {
-    const svg = buildStampStripSvg('#b81559', 'banded');
-    expect(svg).toContain('width="487mm"');
-    expect(svg).toContain('height="80mm"');
-    expect(svg).toContain('GGS Beauty');
+  it('uses each audience’s own logo on the front, never the other one', () => {
+    const logoOf = (audience: 'women' | 'men') =>
+      buildStampCardSvg('#111111', 'front', audience).match(/<image href="([^"]+)"/)?.[1];
+    expect(logoOf('women')).toBeTruthy();
+    expect(logoOf('men')).toBeTruthy();
+    expect(logoOf('women')).not.toBe(logoOf('men'));
+    expect(buildStampCardSvg('#111111', 'front', 'women')).toContain('<title>Logo GGS Beauty</title>');
+  });
+
+  it('puts ten stamp circles and the reward on the back', () => {
+    const svg = buildStampCardSvg('#b81559', 'back', 'women');
+    expect(STAMP_CARD_CELLS).toHaveLength(10);
+    STAMP_CARD_CELLS.forEach((cell) => expect(svg).toContain(`>${cell.number}</text>`));
+    expect(svg).toContain('SETELAH 10× KUNJUNGAN');
     expect(svg).toContain('GRATIS CREAMBATH');
   });
 
-  it('prints the WhatsApp number and the Instagram handle on one single line', () => {
-    const svg = buildStampStripSvg('#b81559', 'banded');
-    const wa = svg.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>0823-4277-7723<\/text>/);
-    const ig = svg.match(/<text x="([\d.]+)" y="([\d.]+)"[^>]*>@ggsbeauty\.hair\.co<\/text>/);
-    if (!wa || !ig) throw new Error('A contact line is missing from the titled strip');
-    expect(wa[2]).toBe(ig[2]);
-    expect(Number(wa[2])).toBe(15.5);
-    expect(Number(ig[1])).toBeGreaterThan(Number(wa[1]));
+  it('keeps every stamp circle inside the card without overlapping its neighbours', () => {
+    const r = STAMP_CARD.circleMm / 2;
+    STAMP_CARD_CELLS.forEach((a, i) => {
+      expect(a.cx - r).toBeGreaterThanOrEqual(3);
+      expect(a.cx + r).toBeLessThanOrEqual(STAMP_CARD.widthMm - 3);
+      expect(a.cy - r).toBeGreaterThanOrEqual(STAMP_CARD.bandMm);
+      expect(a.cy + r).toBeLessThanOrEqual(STAMP_CARD.heightMm - 3);
+      STAMP_CARD_CELLS.slice(i + 1).forEach((b) => {
+        expect(Math.hypot(a.cx - b.cx, a.cy - b.cy)).toBeGreaterThan(STAMP_CARD.circleMm);
+      });
+    });
   });
 
-  it('keeps the keep-the-card message off the strip entirely', () => {
-    const svg = buildStampStripSvg('#b81559', 'banded');
-    expect(svg).not.toContain('sayangku');
-    expect(svg).not.toContain('Jangan sampai hilang');
-    expect(buildStampStripSvg('#b81559', 'plain')).not.toContain('sayangku');
-  });
-
-  it('awards women a free creambath after ten visits', () => {
-    expect(GGS_BEAUTY_CARD.visitsRequired).toBe(10);
-    expect(GGS_BEAUTY_CARD.reward).toBe('GRATIS CREAMBATH');
-  });
-
-  it('renders the strip at 450 DPI, the sharpest size phones can export', () => {
-    expect(STAMP_STRIP.exportDpi).toBe(450);
-    const { width, height } = stripExportPx('banded');
-    expect(width * height).toBeLessThan(16_777_216);
-    expect(stripExportPx('plain')).toEqual({ width: 8628, height: 974 });
-    expect(stripExportPx('banded')).toEqual({ width: 8628, height: 1417 });
-  });
   it('gives every stamp a blank POIN field for the admin, above the circle', () => {
-    for (const variant of ['plain', 'banded'] as const) {
-      const svg = buildStampStripSvg('#a51750', variant);
-      expect(svg.match(/>POIN<\/text>/g)).toHaveLength(10);
+    const svg = buildStampCardSvg('#a51750', 'back', 'women');
+    expect(svg.match(/>POIN<\/text>/g)).toHaveLength(10);
+    STAMP_CARD_CELLS.forEach((cell) => {
+      const labelBottom = stampCardLabelY(cell.cy) + 0.55;
+      expect(labelBottom).toBeLessThan(cell.cy - STAMP_CARD.circleMm / 2);
+      expect(stampCardLabelY(cell.cy) - 1.85).toBeGreaterThan(STAMP_CARD.bandMm);
+    });
+  });
+
+  it('prints no text below the stamp circles on the back', () => {
+    const svg = buildStampCardSvg('#b81559', 'back', 'women');
+    const lowestCircle = Math.max(...STAMP_CARD_CELLS.map((c) => c.cy + STAMP_CARD.circleMm / 2));
+    const textYs = [...svg.matchAll(/<text x="[^"]+" y="([\d.]+)"/g)].map((m) => Number(m[1]));
+    expect(textYs.length).toBeGreaterThan(10);
+    textYs.forEach((y) => expect(y).toBeLessThan(lowestCircle));
+  });
+
+  it('keeps the keep-the-card message off the card entirely', () => {
+    for (const side of ['front', 'back'] as const) {
+      expect(buildStampCardSvg('#b81559', side, 'women')).not.toContain('sayangku');
     }
   });
+
   it('makes the clean GGS Beauty stamp 40 mm so it fits inside a 45 mm card circle', () => {
     const svg = buildCleanBrandStampSvg('#111111');
     expect(svg).toContain('width="40mm" height="40mm"');
