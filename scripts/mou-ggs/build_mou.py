@@ -98,7 +98,7 @@ def b_parties(c, y):
     y = party(c, y, P1, 'Pemilik Usaha')
     y = field(c, y, 'Nama', value=OWNER)
     y = field(c, y, 'Nama Usaha', value='GGS Ganteng Geulis Studio')
-    y = field(c, y, 'Alamat', lines=2)
+    y = field(c, y, 'Alamat', lines=2, value='Jl. Cimanuk No.309, Garut')
     y -= 8
     y = party(c, y, P2, 'Karyawan GGS Beauty')
     y = field(c, y, 'Nama', value=EMP.get('nama'))
@@ -208,8 +208,8 @@ BLOCKS = [  # (pasal number or None, draw function)
         f'Peralatan dan perlengkapan milik usaha wajib dikembalikan kepada {P1} saat hubungan kerja berakhir.'))),
     (9, pasal(9, 'Sanksi', p7)),
     (10, pasal(10, 'Masa Kontrak', numbered(
-        'Perjanjian ini berlaku selama 1 (satu) tahun, terhitung sejak tanggal ________________ '
-        'sampai dengan tanggal ________________.',
+        'Perjanjian ini berlaku selama 1 (satu) tahun, terhitung sejak tanggal 1 Desember 2026 '
+        'sampai dengan tanggal 1 Desember 2027.',
         'Perjanjian ini dapat diperpanjang atas kesepakatan kedua belah pihak.',
         f'Apabila {P2} berhenti bekerja sebelum masa kontrak berakhir, {P2} dikenai denda sebesar '
         'Rp2.000.000 (dua juta rupiah).'))),

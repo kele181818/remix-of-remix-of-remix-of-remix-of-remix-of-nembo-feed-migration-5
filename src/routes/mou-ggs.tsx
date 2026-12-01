@@ -3,7 +3,7 @@ import { Download } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const V = 19;
+const V = 21;
 const DOCS = [
   { slug: 'kosong', nama: 'Kosong', pdf: '/downloads/mou-ggs-a4.pdf', img: '/mou-ggs', file: 'MOU-GGS-A4.pdf' },
   ...([['deni', 'Deni Anugrah Hidayat'], ['piping', 'Piping Handiana'], ['sipa', 'Sipa Nurpitri'], ['siti', 'Siti Fitriyah'], ['rezha', 'Rezha L. Safitrie'], ['anggi', 'Anggi Aviyani']] as [string, string][])

@@ -6,6 +6,25 @@ from pypdf import PdfReader
 
 
 class MouPayrollTest(unittest.TestCase):
+    def test_contract_period_in_every_mou(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                text = ' '.join(' '.join(page.extract_text() for page in PdfReader(pdf).pages).split())
+                self.assertIn('Perjanjian ini berlaku selama 1 (satu) tahun, terhitung sejak tanggal 1 Desember 2026 sampai dengan tanggal 1 Desember 2027.', text)
+
+    def test_owner_address_in_every_mou(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                text = PdfReader(pdf).pages[0].extract_text()
+                owner = text.split('PIHAK PERTAMA', 1)[1].split('PIHAK KEDUA', 1)[0]
+                self.assertIn('Alamat\n:\nJl. Cimanuk No.309, Garut', owner)
+
     def test_agreement_date_is_today_requested_on_december_1(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
