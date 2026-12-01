@@ -6,6 +6,16 @@ from pypdf import PdfReader
 
 
 class MouPayrollTest(unittest.TestCase):
+    def test_agreement_date_is_today_requested_on_december_1(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                reader = PdfReader(pdf)
+                self.assertIn('Pada hari ini, Selasa, tanggal 1 bulan Desember tahun 2026', reader.pages[0].extract_text())
+                self.assertIn('Tempat, tanggal : ________________, 1 Desember 2026', reader.pages[-1].extract_text())
+
     def test_requested_therapist_positions(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         for slug in ('anggi', 'deni', 'siti'):
