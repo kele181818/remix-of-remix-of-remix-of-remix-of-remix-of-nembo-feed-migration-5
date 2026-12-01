@@ -6,6 +6,14 @@ from pypdf import PdfReader
 
 
 class MouPayrollTest(unittest.TestCase):
+    def test_signing_place_is_garut(self):
+        folder = Path(__file__).resolve().parents[2] / 'public/downloads'
+        pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
+        self.assertEqual(len(pdfs), 7)
+        for pdf in pdfs:
+            with self.subTest(pdf=pdf.name):
+                self.assertIn('Tempat, tanggal : Garut, 1 Desember 2026', PdfReader(pdf).pages[-1].extract_text())
+
     def test_contract_period_in_every_mou(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
         pdfs = list(folder.glob('mou-ggs*-a4.pdf'))
@@ -33,7 +41,7 @@ class MouPayrollTest(unittest.TestCase):
             with self.subTest(pdf=pdf.name):
                 reader = PdfReader(pdf)
                 self.assertIn('Pada hari ini, Selasa, tanggal 1 bulan Desember tahun 2026', reader.pages[0].extract_text())
-                self.assertIn('Tempat, tanggal : ________________, 1 Desember 2026', reader.pages[-1].extract_text())
+                self.assertIn('1 Desember 2026', reader.pages[-1].extract_text())
 
     def test_requested_therapist_positions(self):
         folder = Path(__file__).resolve().parents[2] / 'public/downloads'
@@ -41,14 +49,13 @@ class MouPayrollTest(unittest.TestCase):
             with self.subTest(employee=slug):
                 text = PdfReader(folder / f'mou-ggs-{slug}-a4.pdf').pages[0].extract_text()
                 self.assertIn('Jabatan\n:\nTerapis', text)
-        for slug in ('rezha',):
-            with self.subTest(employee=slug):
-                text = PdfReader(folder / f'mou-ggs-{slug}-a4.pdf').pages[0].extract_text()
-                self.assertIn('Jabatan\n:\nNo. KTP', text)
-
-    def test_sipa_hair_stylist(self):
-        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-sipa-a4.pdf'
+    def test_rezha_hair_stylist(self):
+        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-rezha-a4.pdf'
         self.assertIn('Jabatan\n:\nHair Stylist', PdfReader(pdf).pages[0].extract_text())
+
+    def test_sipa_capster(self):
+        pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-sipa-a4.pdf'
+        self.assertIn('Jabatan\n:\nCapster', PdfReader(pdf).pages[0].extract_text())
 
     def test_piping_hair_stylist(self):
         pdf = Path(__file__).resolve().parents[2] / 'public/downloads/mou-ggs-piping-a4.pdf'

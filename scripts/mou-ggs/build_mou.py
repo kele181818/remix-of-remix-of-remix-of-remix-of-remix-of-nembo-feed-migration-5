@@ -153,7 +153,7 @@ def p7(c, y):
 def p9(c, y):
     y = para(c, y, 'Perjanjian ini dibuat oleh kedua belah pihak tanpa paksaan dari pihak mana pun, dalam rangkap 2 (dua) '
                    'yang mempunyai kekuatan hukum yang sama, dan berlaku sejak ditandatangani.', gap=16)
-    y = para(c, y, 'Tempat, tanggal : ________________, 1 Desember 2026', gap=22)
+    y = para(c, y, 'Tempat, tanggal : Garut, 1 Desember 2026', gap=22)
     lx, rx = M + CW * .22, W - M - CW * .22
     for x, a, b in [(lx, P1, 'Pemilik Usaha'), (rx, P2, 'Karyawan GGS Beauty')]:
         c.setFillColor(PINK); c.setFont('Bold', 10); c.drawCentredString(x, y - 10, a)

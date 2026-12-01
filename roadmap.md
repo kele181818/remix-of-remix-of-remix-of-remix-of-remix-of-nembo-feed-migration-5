@@ -1,4 +1,6 @@
 # Tasks
+- [x] Isi Garut sebagai tempat tanda tangan semua MOU dan verifikasi PDF.
+- [x] Perbarui jabatan Sipa—Capster, Piping dan Rezha—Hair Stylist; verifikasi PDF dan pratinjau.
 - [x] Lengkapi masa kontrak satu tahun: 1 Desember 2026 sampai 1 Desember 2027; verifikasi PDF dan pratinjau.
 - [x] Isi alamat pemilik Jl. Cimanuk No.309, Garut pada seluruh MOU dan verifikasi unduhan.
 - [x] Isi jabatan Hair Stylist untuk Sipa dan Piping; perbarui PDF dan pratinjau.
