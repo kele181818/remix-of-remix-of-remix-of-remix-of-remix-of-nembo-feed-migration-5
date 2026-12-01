@@ -1,7 +1,7 @@
 import { useState, type RefObject } from 'react';
 import { Volume2, VolumeX } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import ultahVideo from '@/assets/ggs-story-10-ultah-ade-arka.mp4.asset.json';
+import ultahVideo from '@/assets/ggs-story-10-ultah-ade-arka-hd.mp4.asset.json';
 
 /** GGS Story slide 10 (9:16): Ade Arka's 4th-birthday animation; the same MP4 is the download. */
 export function GgsStoryUltahArkaSlide({ exportRef }: { exportRef?: RefObject<HTMLElement | null> }) {

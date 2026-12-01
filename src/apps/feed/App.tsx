@@ -162,7 +162,7 @@ import ggsStoryKucingDownload from '@/assets/ggs-story-07-kucing-menari-download
 import { GgsStoryMassageSlide } from './components/GgsStoryMassageSlide';
 import { GgsStoryPromosSlide } from './components/GgsStoryPromosSlide';
 import { GgsStoryUltahArkaSlide } from './components/GgsStoryUltahArkaSlide';
-import ggsStoryUltahArka from '@/assets/ggs-story-10-ultah-ade-arka.mp4.asset.json';
+import ggsStoryUltahArka from '@/assets/ggs-story-10-ultah-ade-arka-hd.mp4.asset.json';
 import ggsStoryPromosPng from '@/assets/ggs-story-09-daftar-promo.png.asset.json';
 import ggsStoryMassageDownload from '@/assets/ggs-story-08-pijat-tangan-kaki-download.mp4.asset.json';
 import { GgsBeautyContentSlide } from './components/GgsBeautyContentSlide';
