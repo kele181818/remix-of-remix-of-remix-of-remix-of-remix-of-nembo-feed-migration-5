@@ -1,6 +1,16 @@
 import { GGS_LOGO_EMBLEM_PATH } from './ggs-logo-stamp-path';
 import womenLogo from '@/assets/ggs-beauty-logo-card.png?inline';
 import menLogo from '@/assets/ggs-men-logo-white.png?inline';
+import womenSilhouette from '@/assets/ggs-card-silhouette-women.png?inline';
+import menSilhouette from '@/assets/ggs-card-silhouette-men.png?inline';
+
+/** Greyscale hair-silhouette masks tinted per side as the card's background art. */
+const CARD_SILHOUETTES = { women: womenSilhouette, men: menSilhouette } as const;
+
+/** Background hair silhouette: a tinted rect seen through the silhouette mask, clipped to the paper. */
+const silhouetteArt = (id: string, audience: StampCardAudience, x: number, y: number, size: number, fill: string, opacity: number) =>
+  `<defs><mask id="${id}" maskUnits="userSpaceOnUse" x="0" y="0" width="${STAMP_CARD.widthMm}" height="${STAMP_CARD.heightMm}"><image href="${CARD_SILHOUETTES[audience]}" x="${x}" y="${y}" width="${size}" height="${size}"/></mask></defs>
+  <rect width="${STAMP_CARD.widthMm}" height="${STAMP_CARD.heightMm}" fill="${fill}" fill-opacity="${opacity}" mask="url(#${id})"><title>Siluet rambut</title></rect>`;
 
 /** Each audience's own logo on the card front: placement in mm, keeping the artwork's proportions. */
 const CARD_LOGOS = {
@@ -139,8 +149,14 @@ function buildCardFront(inkHex: string, audience: StampCardAudience): string {
 
   return `<defs>
     <clipPath id="ggs-card-front-clip-${audience}"><rect width="${w}" height="${h}"/></clipPath>
+    <radialGradient id="ggs-card-front-glow-${audience}" cx="0.28" cy="0.5" r="0.75">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.16"/>
+      <stop offset="1" stop-color="#000000" stop-opacity="0.22"/>
+    </radialGradient>
   </defs>
   <rect width="${w}" height="${h}" fill="${inkHex}"/>
+  <rect width="${w}" height="${h}" fill="url(#ggs-card-front-glow-${audience})"/>
+  ${silhouetteArt(`ggs-card-front-hair-${audience}`, audience, 37, audience === 'men' ? -1 : -4, 62, '#ffffff', 0.16)}
   <g clip-path="url(#ggs-card-front-clip-${audience})">
     <circle cx="${w}" cy="0" r="12.5" fill="#ffffff" fill-opacity="0.2"/>
     <circle cx="${w}" cy="0" r="15.5" fill="none" stroke="#ffffff" stroke-width="0.25" stroke-opacity="0.7"/>
@@ -174,6 +190,7 @@ function buildCardBack(inkHex: string, audience: StampCardAudience): string {
   }).join('\n  ');
 
   return `<rect width="${w}" height="${h}" fill="${inkHex}" fill-opacity="0.07"/>
+  ${silhouetteArt(`ggs-card-back-hair-${audience}`, audience, 20, audience === 'men' ? 9.5 : 6.5, 50, inkHex, 0.2)}
   <rect width="${w}" height="${bandMm}" fill="${inkHex}"/>
   <text x="5" y="6.3" ${SERIF} font-size="4.6" font-style="${audience === 'men' ? 'normal' : 'italic'}" fill="#ffffff">${escapeXml(card.brand)}</text>
   <text x="${w - 5}" y="4" text-anchor="end" ${SANS} font-size="1.7" font-weight="700" letter-spacing="0.3" fill="#ffffff" fill-opacity="0.9">SETELAH ${card.visitsRequired}× KUNJUNGAN</text>

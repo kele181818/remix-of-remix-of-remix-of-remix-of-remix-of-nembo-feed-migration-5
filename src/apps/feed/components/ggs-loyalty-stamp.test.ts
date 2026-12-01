@@ -83,11 +83,19 @@ describe('GGS loyalty card at business-card size, printed on both sides', () => 
 
   it('uses each audience’s own logo on the front, never the other one', () => {
     const logoOf = (audience: 'women' | 'men') =>
-      buildStampCardSvg('#111111', 'front', audience).match(/<image href="([^"]+)"/)?.[1];
+      buildStampCardSvg('#111111', 'front', audience).match(/<image href="([^"]+)" x="[\d.]+" y="[\d.]+" width="[\d.]+" height="[\d.]+" preserveAspectRatio/)?.[1];
     expect(logoOf('women')).toBeTruthy();
     expect(logoOf('men')).toBeTruthy();
     expect(logoOf('women')).not.toBe(logoOf('men'));
     expect(buildStampCardSvg('#111111', 'front', 'women')).toContain('<title>Logo GGS Beauty</title>');
+  });
+
+  it('shows a hair silhouette in the background of both sides', () => {
+    for (const side of ['front', 'back'] as const) {
+      for (const audience of ['women', 'men'] as const) {
+        expect(buildStampCardSvg('#0f2942', side, audience)).toContain('<title>Siluet rambut</title>');
+      }
+    }
   });
 
   it('puts ten stamp circles and the reward on the back', () => {
