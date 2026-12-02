@@ -1,11 +1,11 @@
 {
-  "version": 1,
   "asset_id": "c4adea33-1654-4f37-8b13-15e19dd0eed0",
-  "project_id": "fd0f8975-5780-459d-b4ae-9c7528a8fd80",
-  "url": "/__l5e/assets-v1/c4adea33-1654-4f37-8b13-15e19dd0eed0/family-gathering-300x100-print.jpg",
-  "r2_key": "a/v1/fd0f8975-5780-459d-b4ae-9c7528a8fd80/c4adea33-1654-4f37-8b13-15e19dd0eed0/family-gathering-300x100-print.jpg",
-  "original_filename": "family-gathering-300x100-print.jpg",
-  "size": 9823290,
   "content_type": "image/jpeg",
-  "created_at": "2026-12-02T09:58:00Z"
+  "created_at": "2026-12-02T09:58:00Z",
+  "original_filename": "family-gathering-300x100-print.jpg",
+  "project_id": "84bada40-1795-43ec-983d-f462796f9d8d",
+  "r2_key": "a/v1/84bada40-1795-43ec-983d-f462796f9d8d/c4adea33-1654-4f37-8b13-15e19dd0eed0/family-gathering-300x100-print.jpg",
+  "size": 9823290,
+  "url": "/__l5e/assets-v1/c4adea33-1654-4f37-8b13-15e19dd0eed0/family-gathering-300x100-print.jpg",
+  "version": 1
 }
