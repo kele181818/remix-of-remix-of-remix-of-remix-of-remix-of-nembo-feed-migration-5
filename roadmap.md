@@ -84,3 +84,4 @@
 - [x] Banner Family Gathering: logo di pojok kiri atas dan kanan atas
 - [x] Banner Family Gathering: kecilkan teks judul dan beri jarak aman dari bingkai atas agar tidak terpotong saat dicetak; perbarui pratinjau dan JPG cetak.
 - [x] Banner Family Gathering: teks judul diperbesar sedikit dan digeser turun, batas atas tetap aman; pratinjau dan JPG cetak diperbarui.
+- [x] Banner Family Gathering: judul dinaikkan sedikit agar tidak tersentuh tangan karyawan di jeep; perbarui pratinjau dan JPG cetak 300×100 cm.

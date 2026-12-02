@@ -1,5 +1,5 @@
 import type { RefObject } from 'react';
-import bannerWeb from '@/assets/family-gathering-300x100-v2-web.jpg.asset.json';
+import bannerWeb from '@/assets/family-gathering-300x100-v3-web.jpg.asset.json';
 import './NempoFamilyBannerSlide.css';
 
 /**
