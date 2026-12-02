@@ -313,7 +313,7 @@ import { NempoCalendarSlide } from './components/NempoCalendarSlide';
 import { NempoCalendarDownload } from './components/NempoCalendarDownload';
 import { CALENDAR_SLIDES } from './components/nempo-calendar';
 import { NempoFamilyBannerSlide } from './components/NempoFamilyBannerSlide';
-import familyBannerPrintJpg from '@/assets/family-gathering-300x100-safe-print.jpg.asset.json';
+import familyBannerPrintJpg from '@/assets/family-gathering-300x100-v2-print.jpg.asset.json';
 import carFreeDay57Png from '@/assets/nempo-feed-57/nempo-feed-57-car-free-day.png.asset.json';
 import cfdInfo58Png from '@/assets/nempo-feed-58/nempo-feed-58-cfd-info.png.asset.json';
 import momenDigital59Png from '@/assets/nempo-feed-59-62/nempo-feed-59-momen-digital.png.asset.json';
