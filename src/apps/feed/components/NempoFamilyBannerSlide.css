@@ -1,5 +1,5 @@
 /* NEMPO Feed slide 67 — Family Gathering banner poster: blush backdrop, gold-rimmed
-   title, the 2:1 print artwork on a white card. Artboard is 100cqw × 133.33cqw. */
+   title, the 3:1 print artwork on a white card. Artboard is 100cqw × 133.33cqw. */
 .nfb-root {
   background: radial-gradient(circle at 50% 18%, #fff4f9 0%, #fde6f1 46%, #f6cfe2 100%);
   color: #7a1145;
@@ -36,7 +36,7 @@
   padding: 0 4cqw 3cqw;
 }
 .nfb-banner {
-  display: block; width: 100%; height: auto; aspect-ratio: 2 / 1; object-fit: cover;
+  display: block; width: 100%; height: auto; aspect-ratio: 3 / 1; object-fit: cover;
   border-radius: 1.8cqw; border: .5cqw solid #ffffff;
   box-shadow: 0 1.6cqw 4cqw rgba(122, 17, 69, .26);
 }

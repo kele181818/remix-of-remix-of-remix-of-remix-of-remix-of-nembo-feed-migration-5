@@ -313,7 +313,7 @@ import { NempoCalendarSlide } from './components/NempoCalendarSlide';
 import { NempoCalendarDownload } from './components/NempoCalendarDownload';
 import { CALENDAR_SLIDES } from './components/nempo-calendar';
 import { NempoFamilyBannerSlide } from './components/NempoFamilyBannerSlide';
-import familyBannerPrintPng from '@/assets/family-gathering-banner.png.asset.json';
+import familyBannerPrintPng from '@/assets/family-gathering-300x100-print.jpg.asset.json';
 import carFreeDay57Png from '@/assets/nempo-feed-57/nempo-feed-57-car-free-day.png.asset.json';
 import cfdInfo58Png from '@/assets/nempo-feed-58/nempo-feed-58-cfd-info.png.asset.json';
 import momenDigital59Png from '@/assets/nempo-feed-59-62/nempo-feed-59-momen-digital.png.asset.json';
@@ -3919,12 +3919,13 @@ function App() {
             <PrebuiltPngDownload
               key="family-gathering-banner"
               src={familyBannerPrintPng.url}
-              fileName="banner-family-gathering-200x100cm.png"
-              label="Download PNG · 200×100 cm"
+              fileName="family-gathering-ggs-300x100cm.jpg"
+              mimeType="image/jpeg"
+              label="Download JPG · 300×100 cm"
               className="inline-flex items-center gap-2 rounded-full bg-[#b21652] px-4 py-2 text-[11px] font-black text-white shadow-[0_8px_20px_rgba(120,18,58,0.2)] transition-colors hover:bg-[#8d0f41] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#ffdd00] focus-visible:ring-offset-2"
             />
             <p className="max-w-[92vw] text-center text-[10px] font-medium text-slate-600">
-              PNG 7874×3937 — pas 200×100 cm pada 100 dpi, siap diserahkan ke percetakan.
+              JPG 11811×3937 — pas 300×100 cm pada 100 dpi, siap diserahkan ke percetakan.
             </p>
           </div>
         )}

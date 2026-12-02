@@ -19,11 +19,14 @@ export function PrebuiltPngDownload({
   fileName,
   label,
   className,
+  mimeType = 'image/png',
 }: {
   src: string;
   fileName: string;
   label: string;
   className?: string;
+  /** File type of the prebuilt image; PNG unless the file is a JPG. */
+  mimeType?: string;
 }) {
   const [blob, setBlob] = useState<Blob | null>(null);
   const [blobUrl, setBlobUrl] = useState<string | null>(null);
@@ -38,7 +41,7 @@ export function PrebuiltPngDownload({
       })
       .then((data) => {
         if (cancelled) return;
-        const png = new Blob([data], { type: 'image/png' });
+        const png = new Blob([data], { type: mimeType });
         url = URL.createObjectURL(png);
         setBlob(png);
         setBlobUrl(url);
@@ -50,14 +53,14 @@ export function PrebuiltPngDownload({
       cancelled = true;
       if (url) window.setTimeout(() => URL.revokeObjectURL(url!), 30_000);
     };
-  }, [src]);
+  }, [src, mimeType]);
 
   const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
     if (!isAppleTouchDevice()) return; // normal download on computers
     event.preventDefault();
     const openInTab = () => window.open(src, '_blank', 'noopener');
     if (blob) {
-      const file = new File([blob], fileName, { type: 'image/png' });
+      const file = new File([blob], fileName, { type: mimeType });
       if (navigator.canShare?.({ files: [file] })) {
         navigator.share({ files: [file], title: fileName }).catch((error: DOMException) => {
           if (error?.name !== 'AbortError') openInTab();
