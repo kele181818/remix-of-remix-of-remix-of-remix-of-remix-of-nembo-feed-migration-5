@@ -77,3 +77,4 @@
 - [x] Stempel 10×: ganti jadi kartu nama bolak-balik 90×55 mm (depan kartu nama, belakang 10 stempel).
 - [x] Kartu stempel: pakai logo masing-masing (logo GGS cewek di kartu cewek, logo cowok di kartu cowok).
 - [x] Kartu stempel: latar kartu lebih bagus dengan siluet rambut di background.
+- [ ] Banner Family Gathering: wajah peserta rafting dan jeep memakai wajah karyawan cowok & cewek (menunggu foto karyawan)
