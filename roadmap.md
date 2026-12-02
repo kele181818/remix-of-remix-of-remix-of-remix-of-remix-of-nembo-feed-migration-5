@@ -82,3 +82,4 @@
 - [x] Banner Family Gathering: buang hiasan pink, cewek pakai pelampung dan helm pink, cowok tetap hitam
 - [x] Banner Family Gathering: tulisan judul dibuat ulang dengan warna pink
 - [x] Banner Family Gathering: logo di pojok kiri atas dan kanan atas
+- [x] Banner Family Gathering: kecilkan teks judul dan beri jarak aman dari bingkai atas agar tidak terpotong saat dicetak; perbarui pratinjau dan JPG cetak.
