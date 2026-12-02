@@ -1,4 +1,5 @@
 # Tasks
+- [x] Tambahkan desain Family Gathering tegak 9:16 sebagai slide berikutnya GGS Story (11), dengan unduhan yang sama dan pemeriksaan pratinjau.
 - [x] Tulis aturan telat lebih dari 15 menit dan tidak masuk tanpa izin di MOU; verifikasi PDF dan pratinjau.
 - [x] Isi Garut sebagai tempat tanda tangan semua MOU dan verifikasi PDF.
 - [x] Perbarui jabatan Sipa—Capster, Piping dan Rezha—Hair Stylist; verifikasi PDF dan pratinjau.
